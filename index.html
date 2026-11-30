@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ПИОН. — цветочный бутик</title>
+  <style>
+    :root {
+      --bg: #0e1f19;
+      --bg-2: #122620;
+      --paper: #f4efe6;
+      --ink: #f4efe6;
+      --dim: #9db3a8;
+      --rose: #e88ba3;
+      --rose-2: #f2b8c6;
+      --gold: #d9b26a;
+      --line: #ffffff14;
+      --panel: #14281f;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    a, button, input, select, label, summary { cursor: none; }
+    ::selection { background: var(--rose); color: #0e1f19; }
+    .mono { font-family: 'Consolas', 'Courier New', monospace; }
+    h1, h2, h3, .serif { font-family: Georgia, 'Times New Roman', serif; }
+    section { padding: 110px 6vw; position: relative; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .idx {
+      position: absolute;
+      left: 2.2vw; top: 110px;
+      font-family: 'Consolas', monospace;
+      font-size: 12px; letter-spacing: 3px;
+      color: var(--dim);
+      writing-mode: vertical-rl;
+    }
+    .idx b { color: var(--rose); }
+
+    
+    #loader {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      padding: 6vw;
+      transition: transform .8s cubic-bezier(.76,0,.24,1), visibility .8s;
+    }
+    #loader.done { transform: translateY(-100%); visibility: hidden; }
+    #loader .l-name {
+      font-family: Georgia, serif;
+      font-size: clamp(44px, 9vw, 120px);
+      color: #fff; line-height: .9; letter-spacing: 2px;
+    }
+    #loader .l-name i { font-style: normal; color: var(--rose); }
+    #loader .pct {
+      font-family: 'Consolas', monospace;
+      font-size: clamp(30px, 6vw, 80px);
+      color: var(--rose);
+    }
+    #loader .l-row { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px; }
+    #loader .l-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--rose); width: 0%; }
+    #loader .l-sub { position: absolute; top: 6vw; right: 6vw; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); }
+
+    
+    #bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--rose); width: 0%; z-index: 150; }
+    #cur, #curRing {
+      position: fixed; top: 0; left: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 180;
+      transform: translate(-50%,-50%);
+    }
+    #cur { width: 8px; height: 8px; background: var(--rose); }
+    #curRing { width: 38px; height: 38px; border: 1px solid #ffffff55; transition: width .2s, height .2s, border-color .2s; }
+    #curRing.big { width: 68px; height: 68px; border-color: var(--rose); background: rgba(232,139,163,.08); }
+    @media (hover: none) {
+      #cur, #curRing, #petalBtn { display: none; }
+      body, a, button, input, select, label, summary { cursor: auto; }
+    }
+    .grain {
+      position: fixed; inset: 0;
+      z-index: 140; pointer-events: none; opacity: .5;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #petals { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+    #petalBtn {
+      position: absolute;
+      bottom: 40px; right: 6vw;
+      z-index: 5;
+      background: rgba(232,139,163,.12);
+      border: 1px solid var(--rose);
+      color: var(--rose-2);
+      padding: 10px 20px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: .2s;
+    }
+    #petalBtn:hover { background: var(--rose); color: #0e1f19; }
+
+    
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 120;
+      padding: 22px 5vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: padding .3s, background .3s;
+    }
+    header.solid {
+      background: rgba(14,31,25,.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 5vw;
+    }
+    .brand { font-family: Georgia, serif; font-weight: 700; font-size: 24px; letter-spacing: 4px; color: #fff; text-decoration: none; }
+    .brand i { font-style: normal; color: var(--rose); }
+    .hclock { font-family: 'Consolas', monospace; font-size: 13px; color: var(--dim); border: 1px solid var(--line); padding: 8px 16px; letter-spacing: 2px; }
+    .hclock b { color: var(--rose); }
+    nav.desk { display: flex; gap: 26px; }
+    nav.desk a { color: var(--dim); text-decoration: none; font-size: 14px; transition: .2s; }
+    nav.desk a:hover { color: var(--rose-2); }
+    .burger { display: none; background: none; border: 1px solid var(--dim); border-radius: 4px; width: 46px; height: 42px; color: #fff; font-size: 17px; }
+    .magnetic { display: inline-block; }
+
+    
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 140px 6vw 80px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 82% 22%, rgba(232,139,163,.10), transparent 48%),
+        radial-gradient(ellipse at 10% 88%, rgba(217,178,106,.07), transparent 55%);
+    }
+    .fl { position: absolute; border-radius: 50%; pointer-events: none; opacity: .5; will-change: transform; }
+    .fl1 { width: 380px; height: 380px; right: -80px; top: 8%; background: radial-gradient(circle at 40% 40%, rgba(232,139,163,.35), transparent 65%); }
+    .fl2 { width: 260px; height: 260px; left: 6%; top: 22%; background: radial-gradient(circle at 55% 45%, rgba(217,178,106,.25), transparent 65%); }
+    .fl3 { width: 200px; height: 200px; right: 18%; bottom: 12%; background: radial-gradient(circle at 50% 50%, rgba(232,139,163,.22), transparent 65%); }
+    .hero h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(52px, 9vw, 132px);
+      font-weight: 400;
+      line-height: 1.0;
+      color: #fff;
+      max-width: 980px;
+      position: relative; z-index: 3;
+    }
+    .hero h1 em { font-style: italic; color: var(--rose-2); }
+    .hero h1 .w { display: inline-block; overflow: hidden; vertical-align: bottom; }
+    .hero h1 .ch { display: inline-block; transform: translateY(110%); transition: transform .9s cubic-bezier(.19,1,.22,1); }
+    .hero h1 .ch.go { transform: none; }
+    .hero__tag {
+      color: var(--rose);
+      font-size: 12px; letter-spacing: 5px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .hero__tag::before { content: ""; width: 44px; height: 1px; background: var(--rose); }
+    .hero__row {
+      display: flex; justify-content: space-between;
+      align-items: flex-end; gap: 40px; flex-wrap: wrap;
+      margin-top: 40px; position: relative; z-index: 3;
+    }
+    .hero__row p { max-width: 440px; color: var(--dim); font-size: 17px; }
+    .hero__row p b { color: var(--ink); }
+    .btn-a, .btn-g {
+      padding: 17px 44px;
+      font-weight: 700; font-size: 13px;
+      letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 40px;
+      transition: .25s;
+      display: inline-block;
+    }
+    .btn-a { background: var(--rose); color: #0e1f19; }
+    .btn-a:hover { background: var(--rose-2); box-shadow: 0 0 34px rgba(232,139,163,.4); transform: translateY(-2px); }
+    .btn-g { border: 1px solid #ffffff30; color: #fff; }
+    .btn-g:hover { border-color: var(--rose); color: var(--rose-2); }
+
+    
+    .ticker {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+      padding: 16px 0;
+      white-space: nowrap;
+      background: var(--bg-2);
+    }
+    .ticker span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: run 30s linear infinite;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 16px;
+      color: #ffffffd5;
+    }
+    .ticker span i { font-style: normal; color: var(--rose); padding: 0 20px; }
+    @keyframes run { to { transform: translateX(-100%); } }
+
+   
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); border: 1px solid var(--line); background: var(--panel); }
+    .stat { padding: 44px 30px; border-right: 1px solid var(--line); position: relative; }
+    .stat:last-child { border-right: none; }
+    .stat b { display: block; font-family: Georgia, serif; font-size: 54px; color: #fff; line-height: 1; }
+    .stat b i { font-style: normal; color: var(--rose); }
+    .stat span { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); }
+
+    
+    .head { margin-bottom: 56px; max-width: 760px; }
+    .head small { color: var(--rose); font-weight: 700; letter-spacing: 4px; text-transform: uppercase; font-size: 12px; display: inline-flex; align-items: center; gap: 12px; font-family: 'Segoe UI', Arial, sans-serif; }
+    .head small::before { content: ""; width: 34px; height: 1px; background: var(--rose); }
+    .head h2 { font-size: clamp(34px, 5.4vw, 64px); font-weight: 400; line-height: 1.05; color: #fff; margin-top: 14px; }
+    .head h2 i { font-style: italic; color: var(--rose-2); }
+
+    
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
+    .filters button {
+      padding: 11px 24px;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--dim);
+      font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+      transition: .22s; border-radius: 30px;
+    }
+    .filters button.on, .filters button:hover { border-color: var(--rose); color: var(--rose-2); }
+    .gal { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+    .shot {
+      height: 300px;
+      border: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+      transition: .3s;
+      border-radius: 2px;
+    }
+    .shot.hide { display: none; }
+    .shot .img { position: absolute; inset: 0; transition: transform .7s cubic-bezier(.2,.7,.3,1); }
+    .shot:hover .img { transform: scale(1.08); }
+    .shot:nth-child(1) .img { background: radial-gradient(circle at 45% 35%, #d98ba3, #57303f 60%, #16241f 95%); }
+    .shot:nth-child(2) .img { background: radial-gradient(circle at 60% 45%, #e8c98b, #7a5c35 55%, #1b2a23 95%); }
+    .shot:nth-child(3) .img { background: radial-gradient(circle at 40% 55%, #b8cf9e, #4c6248 55%, #14281f 95%); }
+    .shot:nth-child(4) .img { background: radial-gradient(circle at 55% 30%, #cdb4d9, #57496a 55%, #172420 95%); }
+    .shot:nth-child(5) .img { background: radial-gradient(circle at 35% 40%, #f0e3d0, #8a755c 55%, #1a2a23 95%); }
+    .shot:nth-child(6) .img { background: radial-gradient(circle at 60% 55%, #e88b8b, #6e3a3a 55%, #16241f 95%); }
+    .shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(5,15,11,.8)); }
+    .shot .cap { position: absolute; bottom: 0; left: 0; right: 0; padding: 18px 22px; z-index: 2; }
+    .shot .cap b { font-family: Georgia, serif; font-weight: 400; font-size: 19px; display: block; color: #fff; }
+    .shot .cap span { font-family: 'Consolas', monospace; font-size: 11px; color: var(--rose-2); letter-spacing: 2px; text-transform: uppercase; }
+    .shot .price {
+      position: absolute; top: 16px; right: 16px;
+      z-index: 2;
+      background: rgba(14,31,25,.8);
+      border: 1px solid #ffffff28;
+      color: var(--rose-2);
+      font-family: 'Consolas', monospace;
+      padding: 6px 14px;
+      font-size: 13px;
+    }
+
+    
+    .ctor {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+    }
+    .ctor__left { padding: 40px; border-right: 1px solid var(--line); }
+    .ctor__left h3 { color: #fff; font-size: 24px; font-weight: 400; margin-bottom: 6px; }
+    .ctor__left .note { font-size: 13px; color: var(--dim); margin-bottom: 26px; }
+    .c-lbl { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); margin: 22px 0 10px; }
+    .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+    .chips button {
+      padding: 11px 20px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--dim);
+      font-size: 13px;
+      transition: .2s;
+      border-radius: 30px;
+    }
+    .chips button.on { border-color: var(--rose); color: var(--rose-2); background: rgba(232,139,163,.09); }
+    .sizes { display: flex; gap: 10px; }
+    .sizes button {
+      flex: 1;
+      padding: 14px 8px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--dim);
+      transition: .2s;
+      font-size: 14px;
+    }
+    .sizes button.on { border-color: var(--rose); color: #fff; background: rgba(232,139,163,.08); }
+    .sizes button b { display: block; color: var(--rose-2); font-family: 'Consolas', monospace; margin-top: 4px; font-size: 13px; }
+    .ctor__right {
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: rgba(0,0,0,.22);
+    }
+    #bouquetBox { width: 100%; max-width: 300px; }
+    .total-line { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); }
+    .total {
+      font-family: Georgia, serif;
+      font-size: clamp(40px, 5vw, 60px);
+      color: #fff; line-height: 1;
+    }
+    .total i { font-style: normal; color: var(--rose); font-size: .55em; }
+    .ctor__right .eta { font-size: 13px; color: var(--dim); }
+    .ctor__right .eta b { color: var(--rose-2); font-family: 'Consolas', monospace; }
+
+    
+    .occs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .occ { background: var(--bg-2); padding: 42px 30px; transition: .3s; position: relative; }
+    .occ:hover { background: var(--panel); }
+    .occ::before { content: ""; position: absolute; top: 0; left: -100%; width: 100%; height: 2px; background: var(--rose); transition: .4s; }
+    .occ:hover::before { left: 0; }
+    .occ .em { font-size: 30px; margin-bottom: 16px; }
+    .occ h3 { color: #fff; font-size: 20px; font-weight: 400; margin-bottom: 8px; }
+    .occ p { font-size: 14px; color: var(--dim); }
+    .occ .from { margin-top: 18px; font-family: 'Consolas', monospace; color: var(--rose-2); font-size: 14px; }
+
+    
+    .proc { position: relative; max-width: 860px; }
+    .proc::before { content: ""; position: absolute; left: 27px; top: 10px; bottom: 10px; width: 1px; background: #ffffff1c; }
+    #procFill { position: absolute; left: 27px; top: 10px; width: 1px; height: 0%; background: var(--rose); box-shadow: 0 0 10px rgba(232,139,163,.8); transition: height .1s linear; }
+    .pstep { display: grid; grid-template-columns: 56px 1fr; gap: 30px; padding: 30px 0; position: relative; }
+    .pstep .dot {
+      width: 56px; height: 56px;
+      border: 1px solid #ffffff24;
+      border-radius: 50%;
+      background: var(--bg);
+      display: grid; place-items: center;
+      font-family: 'Consolas', monospace;
+      color: var(--dim); font-weight: 700;
+      transition: .3s; position: relative; z-index: 2;
+    }
+    .pstep.lit .dot { border-color: var(--rose); color: var(--rose-2); box-shadow: 0 0 22px rgba(232,139,163,.35); }
+    .pstep h3 { color: #fff; font-size: 20px; font-weight: 400; margin-bottom: 6px; }
+    .pstep p { font-size: 14px; color: var(--dim); max-width: 560px; }
+    .pstep .t { font-family: 'Consolas', monospace; font-size: 12px; color: var(--rose-2); margin-top: 8px; display: inline-block; }
+
+   
+    .reviews { background: linear-gradient(160deg, #14291f, #0e1f19 70%); }
+    .deck { position: relative; max-width: 720px; height: 380px; margin: 0 auto; }
+    .revcard {
+      position: absolute; inset: 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 44px;
+      transition: transform .55s cubic-bezier(.2,.7,.3,1), opacity .55s;
+      display: flex; flex-direction: column; justify-content: center;
+      border-radius: 2px;
+    }
+    .revcard .q { font-family: Georgia, serif; font-style: italic; font-size: clamp(17px, 2.2vw, 22px); color: #fff; line-height: 1.5; margin-bottom: 24px; }
+    .revcard .who { font-weight: 700; color: #fff; font-size: 14px; }
+    .revcard .car { font-family: 'Consolas', monospace; font-size: 12px; color: var(--rose-2); margin-top: 4px; letter-spacing: 1px; }
+    .revcard .stars { color: var(--gold); letter-spacing: 4px; margin-top: 12px; }
+    .revcard .ix { position: absolute; top: 22px; right: 26px; font-family: 'Consolas', monospace; font-size: 12px; color: var(--dim); }
+    .revcard.back1 { transform: translateY(22px) scale(.94); opacity: .5; z-index: 1; }
+    .revcard.back2 { transform: translateY(44px) scale(.88); opacity: .25; z-index: 0; }
+    .revcard.front { z-index: 5; }
+    .revcard.off { opacity: 0; transform: translateX(120px) scale(.9) rotate(3deg); z-index: 4; }
+    .deck-nav { display: flex; justify-content: center; gap: 16px; margin-top: 34px; }
+    .deck-nav button {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: 1px solid #ffffff2e;
+      background: transparent; color: #fff;
+      font-size: 18px; transition: .22s;
+    }
+    .deck-nav button:hover { border-color: var(--rose); color: var(--rose-2); }
+
+    
+    .faq { max-width: 820px; margin: 0 auto; }
+    details { border-bottom: 1px solid var(--line); padding: 26px 6px; }
+    summary { list-style: none; display: flex; justify-content: space-between; gap: 22px; align-items: center; color: #fff; font-size: 18px; font-family: Georgia, serif; }
+    summary::-webkit-details-marker { display: none; }
+    summary .plus { color: var(--rose); font-size: 26px; transition: .25s; flex-shrink: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    details[open] summary .plus { transform: rotate(45deg); }
+    details .a { max-height: 0; overflow: hidden; transition: max-height .4s ease; color: var(--dim); font-size: 15px; }
+    details .a > div { padding: 16px 0 4px; }
+    details[open] .a { max-height: 300px; }
+
+    
+    .book {
+      background:
+        radial-gradient(ellipse at 85% 15%, rgba(232,139,163,.1), transparent 50%),
+        var(--panel);
+      border-top: 1px solid var(--line);
+    }
+    .book-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+    .book-info h2 { font-size: clamp(32px, 4.4vw, 54px); font-weight: 400; color: #fff; line-height: 1.06; margin: 14px 0 18px; }
+    .book-info h2 i { font-style: italic; color: transparent; -webkit-text-stroke: 1.2px var(--rose); }
+    .book-info > p { color: var(--dim); margin-bottom: 28px; max-width: 460px; }
+    .c-row { padding: 16px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .c-row b { color: #fff; font-size: 15px; font-family: Georgia, serif; font-weight: 400; }
+    .c-row span { color: var(--dim); font-size: 14px; text-align: right; }
+    .c-row a { color: var(--rose-2); text-decoration: none; }
+    .wizard { background: rgba(0,0,0,.3); border: 1px solid var(--line); padding: 38px; }
+    .w-steps { display: flex; gap: 8px; margin-bottom: 30px; }
+    .w-steps span { flex: 1; height: 3px; background: #ffffff1c; transition: .35s; }
+    .w-steps span.done { background: var(--rose); box-shadow: 0 0 8px rgba(232,139,163,.5); }
+    .w-tit { font-family: Georgia, serif; font-size: 22px; color: #fff; margin-bottom: 4px; }
+    .w-sub { font-size: 13px; color: var(--dim); margin-bottom: 26px; }
+    .w-page { display: none; }
+    .w-page.on { display: block; animation: fadeUp .35s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } }
+    .w-page label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); display: block; margin-bottom: 8px; font-family: 'Segoe UI', Arial, sans-serif; }
+    .w-page input, .w-page select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid #ffffff22;
+      color: #fff;
+      padding: 15px 16px;
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 18px;
+      font-family: inherit;
+      border-radius: 2px;
+    }
+    .w-page input:focus, .w-page select:focus { border-color: var(--rose); }
+    .w-page input.err { border-color: #ff6b6b; }
+    .w-page select option { background: var(--panel); }
+    .w-err { color: #ff8f8f; font-size: 13px; display: none; margin-bottom: 12px; }
+    .w-err.show { display: block; }
+    .w-nav { display: flex; gap: 12px; margin-top: 8px; }
+    .w-nav .back { background: transparent; border: 1px solid #ffffff28; color: var(--dim); padding: 15px 26px; font-size: 13px; border-radius: 30px; }
+    .w-nav .next {
+      flex: 1;
+      background: var(--rose);
+      color: #0e1f19;
+      border: none;
+      padding: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border-radius: 40px;
+      transition: .25s;
+    }
+    .w-nav .next:hover { background: var(--rose-2); }
+    .w-nav .back:hover { border-color: var(--rose); color: var(--rose-2); }
+    .w-summary div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+    .w-summary div span:first-child { color: var(--dim); }
+    .w-summary div span:last-child { color: #fff; text-align: right; }
+    .w-done { text-align: center; padding: 30px 0 10px; display: none; }
+    .w-done.show { display: block; animation: fadeUp .4s ease; }
+    .w-done .big-check {
+      width: 74px; height: 74px;
+      border-radius: 50%;
+      border: 2px solid var(--rose);
+      color: var(--rose);
+      display: grid; place-items: center;
+      font-size: 34px;
+      margin: 0 auto 20px;
+      box-shadow: 0 0 30px rgba(232,139,163,.3);
+    }
+    .w-done h3 { color: #fff; font-size: 24px; font-weight: 400; margin-bottom: 8px; }
+    .w-done p { color: var(--dim); font-size: 14px; }
+
+    
+    #toasts { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 190; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .toast {
+      background: var(--panel);
+      border: 1px solid var(--rose);
+      color: #fff;
+      padding: 14px 26px;
+      font-size: 14px;
+      box-shadow: 0 10px 40px rgba(0,0,0,.5);
+      animation: tIn .35s ease;
+      white-space: nowrap;
+      border-radius: 40px;
+    }
+    .toast b { color: var(--rose-2); }
+    @keyframes tIn { from { opacity: 0; transform: translateY(16px); } }
+
+    
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 34px 6vw;
+      display: flex; justify-content: space-between;
+      flex-wrap: wrap; gap: 14px;
+      font-size: 12px; letter-spacing: 1px; color: var(--dim);
+      align-items: center;
+    }
+    footer .f-big {
+      font-family: Georgia, serif;
+      font-size: clamp(30px, 6vw, 64px);
+      color: transparent;
+      -webkit-text-stroke: 1px #ffffff28;
+      letter-spacing: 6px;
+      user-select: none;
+    }
+    footer b { color: #fff; letter-spacing: 4px; font-family: Georgia, serif; }
+    footer i { font-style: normal; color: var(--rose); }
+
+    
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity .8s cubic-bezier(.2,.7,.3,1), transform .8s cubic-bezier(.2,.7,.3,1); }
+    .reveal.vis { opacity: 1; transform: none; }
+    .d1 { transition-delay: .1s; } .d2 { transition-delay: .2s; } .d3 { transition-delay: .3s; }
+    #lightbox {
+      position: fixed; inset: 0;
+      background: rgba(6,14,11,.95);
+      z-index: 160;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 18px;
+    }
+    #lightbox.open { display: flex; }
+    #lbImg { width: min(86vw, 860px); height: min(60vh, 540px); border: 1px solid #ffffff22; }
+    #lbCap { color: var(--dim); font-size: 14px; }
+    #lbCap b { color: #fff; font-family: Georgia, serif; font-weight: 400; }
+    #lbClose { position: absolute; top: 26px; right: 30px; font-size: 30px; color: #fff; background: none; border: none; }
+    #lbNav button { width: 50px; height: 50px; border-radius: 50%; border: 1px solid #ffffff30; background: none; color: #fff; font-size: 18px; margin: 0 8px; }
+    #lbNav button:hover { border-color: var(--rose); color: var(--rose-2); }
+
+    nav.mob {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(14,31,25,.98);
+      z-index: 130;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+    nav.mob.open { display: flex; }
+    nav.mob a { color: #fff; text-decoration: none; font-size: 22px; font-family: Georgia, serif; }
+    nav.mob a:hover { color: var(--rose-2); }
+    nav.mob .close { position: absolute; top: 26px; right: 26px; font-size: 30px; background: none; border: none; color: #fff; }
+
+    @media (max-width: 960px) {
+      nav.desk, .hclock { display: none; }
+      .burger { display: block; }
+      .idx { display: none; }
+      .ctor { grid-template-columns: 1fr; }
+      .ctor__left { border-right: none; border-bottom: 1px solid var(--line); }
+      .book-grid { grid-template-columns: 1fr; }
+      .deck { height: 460px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat:nth-child(2n) { border-right: none; }
+      .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .pstep { grid-template-columns: 44px 1fr; gap: 18px; }
+      .pstep .dot { width: 44px; height: 44px; }
+      .proc::before, #procFill { left: 21px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loader">
+    <div class="l-sub">цветочный бутик · собираем букет интерфейса</div>
+    <div class="l-row">
+      <div class="l-name">ПИОН<i>.</i></div>
+      <div class="pct" id="pct">0%</div>
+    </div>
+    <div class="l-bar" id="lBar"></div>
+  </div>
+
+  <div id="bar"></div>
+  <div id="cur"></div>
+  <div id="curRing"></div>
+  <div class="grain"></div>
+
+  <header id="hdr">
+    <a class="brand" href="#top">ПИОН<i>.</i></a>
+    <nav class="desk">
+      <a href="#catalog">Букеты</a>
+      <a href="#ctor">Конструктор</a>
+      <a href="#occ">Поводы</a>
+      <a href="#reviews">Отзывы</a>
+    </nav>
+    <div class="hclock">Урал · <b id="clock">00:00:00</b></div>
+    <a href="#book" class="btn-a magnetic" style="padding:13px 28px;">Заказать</a>
+    <button class="burger" id="burger">☰</button>
+  </header>
+
+  <nav class="mob" id="mobNav">
+    <button class="close" id="mobClose">✕</button>
+    <a href="#catalog">Букеты</a>
+    <a href="#ctor">Конструктор</a>
+    <a href="#occ">Поводы</a>
+    <a href="#reviews">Отзывы</a>
+    <a href="#book">Заказать</a>
+  </nav>
+
+  
+  <section class="hero" id="top" style="padding-bottom:80px;">
+    <div class="fl fl1" data-speed="0.03"></div>
+    <div class="fl fl2" data-speed="0.055"></div>
+    <div class="fl fl3" data-speed="0.02"></div>
+    <canvas id="petals"></canvas>
+    <button id="petalBtn">Уронить лепестки ✿</button>
+    <div class="wrap" style="max-width:1200px;">
+      <div class="hero__tag">цветочный бутик · Еманжелинск</div>
+      <h1 id="heroTitle" data-text="Цветы, которые никогда не бывают случайными"></h1>
+      <div class="hero__row">
+        <p>Авторские букеты из свежей срезки: <b>поставки трижды в неделю, сборка за 40 минут, доставка по городу.</b> Каждый букет собирается руками флориста — и подписывается его именем.</p>
+        <div class="hero__btns" style="display:flex; gap:16px; flex-wrap:wrap;">
+          <a href="#ctor" class="btn-a magnetic">Собрать букет</a>
+          <a href="#catalog" class="btn-g magnetic">Каталог</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <div class="ticker">
+    <span>свежая срезка<i>✿</i>авторская упаковка<i>✿</i>доставка за 90 минут<i>✿</i>фотопередача букета<i>✿</i>подписка на цветы<i>✿</i>свежая срезка<i>✿</i>авторская упаковка<i>✿</i>доставка за 90 минут<i>✿</i></span>
+  </div>
+
+  
+  <section>
+    <div class="idx">02 <b>/</b> бутик в цифрах</div>
+    <div class="wrap">
+      <div class="stats reveal">
+        <div class="stat"><b><span data-count="6">0</span> <i>лет</i></b><span>открываем двери каждый день</span></div>
+        <div class="stat"><b data-count="21000">0</b><span>букетов собрано с любовью</span></div>
+        <div class="stat"><b><span data-count="90">0</span> <i>мин</i></b><span>от заказа до двери</span></div>
+        <div class="stat"><b><span data-count="97">0</span><i>%</i></b><span>возвращаются за новым букетом</span></div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section id="catalog">
+    <div class="idx">03 <b>/</b> каталог</div>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>03 — букеты недели</small>
+        <h2>Собрано <i>этим утром</i></h2>
+      </div>
+      <div class="filters reveal">
+        <button class="on" data-f="all">Все</button>
+        <button data-f="rose">Розы и пионы</button>
+        <button data-f="wild">Полевые</button>
+        <button data-f="mono">Моно</button>
+      </div>
+      <div class="gal" id="gal"></div>
+    </div>
+  </section>
+
+  
+  <section id="ctor">
+    <div class="idx">04 <b>/</b> конструктор</div>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>04 — конструктор</small>
+        <h2>Собери букет <i>под себя</i></h2>
+      </div>
+      <div class="ctor reveal" id="ctorBox">
+        <div class="ctor__left">
+          <h3>Состав</h3>
+          <div class="note">Выбирай цветы — букет справа соберётся на глазах, цена пересчитается сама</div>
+          <div class="c-lbl">Цветы</div>
+          <div class="chips" id="cFlowers">
+            <button type="button" class="on" data-n="Пион" data-p="350">Пион</button>
+            <button type="button" data-n="Роза" data-p="280">Роза</button>
+            <button type="button" data-n="Эустома" data-p="220">Эустома</button>
+            <button type="button" data-n="Гортензия" data-p="300">Гортензия</button>
+            <button type="button" data-n="Эвкалипт" data-p="120">Эвкалипт</button>
+            <button type="button" data-n="Альстромерия" data-p="150">Альстромерия</button>
+          </div>
+          <div class="c-lbl">Размер</div>
+          <div class="sizes" id="cSizes">
+            <button type="button" data-mult="1" data-qty="7">Малый<b>×1</b></button>
+            <button type="button" class="on" data-mult="1.3" data-qty="11">Средний<b>×1.3</b></button>
+            <button type="button" data-mult="1.7" data-qty="17">Большой<b>×1.7</b></button>
+          </div>
+          <div class="c-lbl">Упаковка</div>
+          <div class="chips" id="cWrap">
+            <button type="button" class="on" data-n="Крафт и лента" data-p="0">Крафт</button>
+            <button type="button" data-n="Флёрмейка" data-p="600">Флёрмейка</button>
+            <button type="button" data-n="Шляпная коробка" data-p="1200">Коробка</button>
+          </div>
+          <div class="c-lbl">Доставка</div>
+          <div class="chips" id="cDeliv">
+            <button type="button" class="on" data-p="590">Курьер · сегодня</button>
+            <button type="button" data-p="0">Самовывоз</button>
+          </div>
+        </div>
+        <div class="ctor__right">
+          <div id="bouquetBox">
+            <svg id="bqSvg" viewBox="0 0 300 240" width="100%" height="240">
+              <path d="M150 236 L134 150 Q150 142 166 150 Z" fill="#2c4436" stroke="#3d5c4a" stroke-width="1.5"/>
+              <g id="bqFlowers"></g>
+              <path id="bqWrap" d="M104 158 Q150 196 196 158 L186 206 Q150 226 114 206 Z" fill="none" stroke="#e8d9c5" stroke-width="2" opacity=".85"/>
+              <path id="bqRibbon" d="M138 196 Q150 202 162 196" fill="none" stroke="#e88ba3" stroke-width="4"/>
+              <text id="bqName" x="150" y="30" text-anchor="middle" fill="#f4efe6" font-family="Georgia" font-size="15" font-style="italic">твой букет</text>
+            </svg>
+          </div>
+          <div style="text-align:center;">
+            <div class="total-line">Предварительно</div>
+            <div class="total"><span id="cTotal">0</span> <i>₽</i></div>
+            <div class="eta" style="margin-top:10px;">Сборка: <b id="cEta">40 мин</b> · Доставка: <b id="cDel">590 ₽</b></div>
+          </div>
+          <a href="#book" class="btn-a magnetic" id="cCta" style="width:100%; text-align:center;">Заказать этот букет</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+   
+  <section id="occ">
+    <div class="idx">05 <b>/</b> поводы</div>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>05 — поводы</small>
+        <h2>У каждого букета <i>своя причина</i></h2>
+      </div>
+      <div class="occs">
+        <div class="occ reveal tilt">
+          <div class="em"></div>
+          <h3>Признание</h3>
+          <p>Крупные бутоны и открытка с рукописным текстом. Пусть за тебя скажут цветы, но громко.</p>
+          <div class="from">от 4 900 ₽</div>
+        </div>
+        <div class="occ reveal d1 tilt">
+          <div class="em"></div>
+          <h3>День рождения</h3>
+          <p>Яркие, abundant-сборка, свеча и мини-торт в упаковке — как бонус от нас.</p>
+          <div class="from">от 3 500 ₽</div>
+        </div>
+        <div class="occ reveal d2 tilt">
+          <div class="em"></div>
+          <h3>Новый дом</h3>
+          <p>Крупная композиция в керамике: украсит подоконник и переживёт переезд.</p>
+          <div class="from">от 5 900 ₽</div>
+        </div>
+        <div class="occ reveal tilt">
+          <div class="em"></div>
+          <h3>Бизнес</h3>
+          <p>Композиции для ресепшена, переговорных и подарков партнёрам. Счёт и закрывающие документы.</p>
+          <div class="from">от 7 900 ₽</div>
+        </div>
+        <div class="occ reveal d1 tilt">
+          <div class="em"></div>
+          <h3>Рождение малыша</h3>
+          <p>Пастельная палитра, гипоаллергенный состав, открытка для мамы.</p>
+          <div class="from">от 4 200 ₽</div>
+        </div>
+        <div class="occ reveal d2 tilt">
+          <div class="em"></div>
+          <h3>Просто так</h3>
+          <p>Лучший повод из всех. Флорист собирает «настроение дня» — сюрприз даже для нас.</p>
+          <div class="from">от 2 400 ₽</div>
+        </div>
+        <div class="occ reveal tilt">
+          <div class="em"></div>
+          <h3>Свадьба</h3>
+          <p>Букет невесты, композиции на столы и лепестковый выезд. Собираем по палитре торта.</p>
+          <div class="from">от 14 900 ₽</div>
+        </div>
+        <div class="occ reveal d1 tilt">
+          <div class="em"></div>
+          <h3>Извинение</h3>
+          <p>Белые цветы и мягкая открытка: «дружба важнее правоты». Работает в 9 случаях из 10.</p>
+          <div class="from">от 3 900 ₽</div>
+        </div>
+        <div class="occ reveal d2 tilt">
+          <div class="em"></div>
+          <h3>Выпускной</h3>
+          <p>Длинные композиции на ленте, мини-бутоньерки для преподавателей и фото-сессия букета.</p>
+          <div class="from">от 2 900 ₽</div>
+        </div>
+        <div class="occ reveal tilt">
+          <div class="em"></div>
+          <h3>Первое свидание</h3>
+          <p>Небольшой, но точный букет: без пафоса, с характером. С открытий-подсказкой от флориста.</p>
+          <div class="from">от 2 200 ₽</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  
+  <section>
+    <div class="idx">06 <b>/</b> путь букета</div>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>06 — как это работает</small>
+        <h2>От плантации <i>до твоей вазы</i></h2>
+      </div>
+      <div class="proc" id="proc">
+        <div id="procFill"></div>
+        <div class="pstep reveal">
+          <div class="dot">01</div>
+          <div><h3>Срезка трижды в неделю</h3><p>Эквадор, Кения, локальные хозяйства. Охлаждённая логистика — цветы не встречают жару.</p><span class="t">пн · ср · пт</span></div>
+        </div>
+        <div class="pstep reveal">
+          <div class="dot">02</div>
+          <div><h3>Отстой и отбраковка</h3><p>24 часа в холодной камере. Каждый стебель проходит осмотр — в букет попадает только лучшее.</p><span class="t">24 часа</span></div>
+        </div>
+        <div class="pstep reveal">
+          <div class="dot">03</div>
+          <div><h3>Сборка флористом</h3><p>Спиральная техника, авторская упаковка, открытка с рукописным текстом. Букет подписывается именем флориста.</p><span class="t">40 минут</span></div>
+        </div>
+        <div class="pstep reveal">
+          <div class="dot">04</div>
+          <div><h3>Фотопередача</h3><p>Перед доставкой ты получаешь фото готового букета — уверенность, что поедет именно то, что заказано.</p><span class="t">1 фото</span></div>
+        </div>
+        <div class="pstep reveal">
+          <div class="dot">05</div>
+          <div><h3>Доставка и уход</h3><p>Курьер в акклиматизированном боксе. Вместе с букетом — пакет питания для срезки и памятка ухода.</p><span class="t">90 минут по городу</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="reviews" id="reviews">
+    <div class="idx" style="color:var(--dim);">07 <b>/</b> отзывы</div>
+    <div class="wrap">
+      <div class="head reveal" style="text-align:center; margin-inline:auto;">
+        <small>07 — отзывы</small>
+        <h2>Колода <i>благодарностей</i></h2>
+      </div>
+      <div class="deck reveal" id="deck"></div>
+      <div class="deck-nav">
+        <button id="revPrev" aria-label="Назад">←</button>
+        <button id="revNext" aria-label="Вперёд">→</button>
+      </div>
+    </div>
+  </section>
+
+   
+  <section>
+    <div class="idx">08 <b>/</b> подписка</div>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>08 — подписка</small>
+        <h2>Цветы, которые приходят <i>сами</i></h2>
+      </div>
+      <div class="stats big reveal" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
+        <div class="stat"><b><span data-count="1">0</span><i>×</i></b><span>в неделю — свежая композиция</span></div>
+        <div class="stat"><b><span data-count="15">0</span><i>%</i></b><span>дешевле разовых заказов</span></div>
+        <div class="stat"><b><i>∞</i></b><span>сюрпризов для дома и офиса</span></div>
+        <div class="stat"><b><span data-count="3">0</span><i> мес</i></b><span>минимальный срок — заморозить можно всегда</span></div>
+      </div>
+      <div style="text-align:center; margin-top:40px;">
+        <a href="#book" class="btn-a magnetic">Оформить подписку</a>
+      </div>
+    </div>
+  </section>
+
+
+  
+  <section>
+    <div class="idx">09 <b>/</b> вопросы</div>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>09 — вопросы</small>
+        <h2>Спрашивают <i>перед заказом</i></h2>
+      </div>
+      <div class="faq">
+        <details class="reveal" open>
+          <summary>Сколько простоят цветы?<span class="plus">+</span></summary>
+          <div class="a"><div>Пионы и розы — 5–7 дней, эустома и гортензия — до 10. Мы даём пакет питания и памятку: подрезка стеблей под водой и прохладное место вечером продлевают жизнь букета почти вдвое.</div></div>
+        </details>
+        <details class="reveal">
+          <summary>Можно ли уложить букет в бюджет?<span class="plus">+</span></summary>
+          <div class="a"><div>Да. В конструкторе собирай из более доступных цветов — флорист соберёт гармонично и честно скажет, что лучше смотрится в этом бюджете.</div></div>
+        </details>
+        <details class="reveal">
+          <summary>Доставка в день заказа возможна?<span class="plus">+</span></summary>
+          <div class="a"><div>Да, до 19:00 по городу. В праздники — минимум за сутки: 8 марта и 14 февраля мы расширяем смену, но очередь всё равно быстрая.</div></div>
+        </details>
+        <details class="reveal">
+          <summary>Анонимность и открытки<span class="plus">+</span></summary>
+          <div class="a"><div>Можем не раскрывать имя заказчика, приложить рукописную открытку твоим текстом (напиши его в поле заказа) и вручить букет со словами, которые ты выберешь.</div></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+ 
+  <section class="book" id="book">
+    <div class="idx">10 <b>/</b> заказ</div>
+    <div class="wrap book-grid">
+      <div class="book-info reveal">
+        <small style="color:var(--rose); font-weight:700; letter-spacing:4px; text-transform:uppercase; font-size:12px;">10 — заказ</small>
+        <h2>Пусть цветы будут <i>уже сегодня</i></h2>
+        <p>Три шага — и букет в пути. Флорист подтвердит состав и пришлёт фото перед доставкой.</p>
+        <div class="c-row"><b>Бутик</b><span>г. Еманжелинск, ул. Железнодорожная, 3<br>зелёная дверь с витриной пионов</span></div>
+        <div class="c-row"><b>Часы</b><span>ежедневно: 8:00 — 21:00</span></div>
+        <div class="c-row"><b>Телефон</b><span><a href="tel:+79000000000">+7 (900) 000-00-00</a></span></div>
+        <div class="c-row"><b>Написать</b><span><a href="https://t.me/pion_flowers" target="_blank" rel="noopener">Telegram</a> · <a href="https://wa.me/79000000000" target="_blank" rel="noopener">WhatsApp</a></span></div>
+      </div>
+
+      <form class="wizard reveal d1" id="wizard" novalidate>
+        <div class="w-steps" id="wSteps"><span class="done"></span><span></span><span></span></div>
+
+        <div class="w-page on" data-page="0">
+          <div class="w-tit">Что собираем?</div>
+          <div class="w-sub">можно выбрать несколько</div>
+          <div class="chips" id="wItems">
+            <button type="button" data-n="Авторский букет" data-p="4900">Авторский букет</button>
+            <button type="button" data-n="Моно-букет" data-p="3500">Моно-букет</button>
+            <button type="button" data-n="Композиция в коробке" data-p="5900">Композиция в коробке</button>
+            <button type="button" data-n="Подписка на цветы" data-p="8900">Подписка</button>
+            <button type="button" data-n="Доверюсь флористу" data-p="2500">Доверюсь флористу</button>
+          </div>
+          <div class="w-err" id="wErr0">Выберите хотя бы один вариант</div>
+        </div>
+
+        <div class="w-page" data-page="1">
+          <div class="w-tit">Кому и когда</div>
+          <div class="w-sub">повод и время — чтобы букет приехал вовремя</div>
+          <label for="w-occ">Повод</label>
+          <select id="w-occ">
+            <option>Признание</option>
+            <option>День рождения</option>
+            <option>Новый дом</option>
+            <option>Бизнес-подарок</option>
+            <option>Рождение малыша</option>
+            <option>Просто так</option>
+          </select>
+          <label for="w-date">Дата доставки</label>
+          <input id="w-date" type="date">
+        </div>
+
+        <div class="w-page" data-page="2">
+          <div class="w-tit">Контакты</div>
+          <div class="w-sub">подтвердим заказ звонком или сообщением</div>
+          <label for="w-name">Имя</label>
+          <input id="w-name" type="text" placeholder="Как к вам обращаться">
+          <label for="w-phone">Телефон</label>
+          <input id="w-phone" type="tel" placeholder="+7 (___) ___-__-__">
+          <div class="w-err" id="wErr2">Проверьте имя (от 2 символов) и телефон (от 10 цифр)</div>
+        </div>
+
+        <div class="w-page" data-page="3">
+          <div class="w-done" id="wDone">
+            <div class="big-check">✿</div>
+            <h3>Букет в сборке</h3>
+            <p>Флорист подтвердит состав и пришлёт фото перед доставкой. До встречи — и до вазы.</p>
+          </div>
+        </div>
+
+        <div class="w-summary" id="wSummary" style="display:none;"></div>
+
+        <div class="w-nav" id="wNav">
+          <button type="button" class="back" id="wBack" style="display:none;">← Назад</button>
+          <button type="button" class="next" id="wNext">Далее →</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <span><b>ПИОН<i>.</i></b> · цветочный бутик</span>
+    <div class="f-big">ПИОН</div>
+    <span>© 2026 · цветы говорят тише, но честнее</span>
+  </footer>
+
+  <div id="lightbox">
+    <button id="lbClose" aria-label="Закрыть">✕</button>
+    <div id="lbImg"></div>
+    <div id="lbCap"></div>
+    <div id="lbNav">
+      <button id="lbPrev" aria-label="Назад">←</button>
+      <button id="lbNext" aria-label="Вперёд">→</button>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+
+  <script>
+    
+    (function () {
+      const pct = document.getElementById('pct');
+      const bar = document.getElementById('lBar');
+      const loader = document.getElementById('loader');
+      let p = 0;
+      const t = setInterval(() => {
+        p += Math.random() * 14 + 4;
+        if (p >= 100) {
+          p = 100; clearInterval(t);
+          setTimeout(() => { loader.classList.add('done'); startHero(); }, 350);
+        }
+        pct.textContent = Math.round(p) + '%';
+        bar.style.width = p + '%';
+      }, 130);
+    })();
+
+    
+    function startHero() {
+      const h = document.getElementById('heroTitle');
+      const words = h.dataset.text.split(' ');
+      words.forEach((word, wi) => {
+        const w = document.createElement('span');
+        w.className = 'w';
+        [...word].forEach((ch, ci) => {
+          const s = document.createElement('span');
+          s.className = 'ch';
+          s.textContent = ch;
+          s.style.transitionDelay = (wi * 0.11 + ci * 0.03) + 's';
+          w.appendChild(s);
+        });
+        h.appendChild(w);
+        if (wi < words.length - 1) h.appendChild(document.createTextNode(' '));
+      });
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        h.querySelectorAll('.ch').forEach(c => c.classList.add('go'));
+      }));
+    }
+
+    
+    setInterval(() => {
+      document.getElementById('clock').textContent = new Date().toLocaleTimeString('ru-RU');
+    }, 1000);
+
+    
+    const bar = document.getElementById('bar');
+    const hdr = document.getElementById('hdr');
+    window.addEventListener('scroll', () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = (scrollY / max * 100) + '%';
+      hdr.classList.toggle('solid', scrollY > 60);
+    }, { passive: true });
+
+    
+    const fls = document.querySelectorAll('.fl');
+    window.addEventListener('scroll', () => {
+      fls.forEach(f => {
+        f.style.transform = `translateY(${-(scrollY * +f.dataset.speed)}px)`;
+      });
+    }, { passive: true });
+
+    const cur = document.getElementById('cur');
+    const ring = document.getElementById('curRing');
+    let mx = -999, my = -999, rx = -999, ry = -999;
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+    });
+    (function loop() {
+      rx += (mx - rx) * .14; ry += (my - ry) * .14;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(loop);
+    })();
+    document.addEventListener('mouseover', e => {
+      if (e.target.closest('a, button, .shot, summary, .occ, .sizes button, details')) ring.classList.add('big');
+    });
+    document.addEventListener('mouseout', e => {
+      if (e.target.closest('a, button, .shot, summary, .occ, .sizes button, details')) ring.classList.remove('big');
+    });
+
+    
+    const cv = document.getElementById('petals');
+    const cx = cv.getContext('2d');
+    let W, H, petals = [];
+    function sizeCv() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+    sizeCv(); addEventListener('resize', sizeCv);
+    const COLORS = ['#e88ba3', '#f2b8c6', '#f4efe6', '#d9b26a'];
+    function spawnPetal(x, y, burst) {
+      petals.push({
+        x, y: y || -20,
+        vx: (Math.random() - .5) * (burst ? 4 : .8),
+        vy: burst ? -(Math.random() * 3 + 1) : (Math.random() * .8 + .4),
+        r: Math.random() * 7 + 4,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - .5) * .06,
+        sway: Math.random() * Math.PI * 2,
+        col: COLORS[Math.random() * COLORS.length | 0],
+        life: 1
+      });
+    }
+    setInterval(() => { if (petals.length < 26) spawnPetal(Math.random() * W); }, 900);
+    function drawPetals() {
+      cx.clearRect(0, 0, W, H);
+      petals.forEach(p => {
+        p.sway += .03;
+        p.x += p.vx + Math.sin(p.sway) * .6;
+        p.y += p.vy;
+        p.rot += p.vr;
+        if (p.y > H + 30) p.life = 0;
+        cx.save();
+        cx.translate(p.x, p.y);
+        cx.rotate(p.rot);
+        cx.globalAlpha = Math.max(p.life, 0) * .8;
+        cx.fillStyle = p.col;
+        cx.beginPath();
+        cx.ellipse(0, 0, p.r, p.r * .55, 0, 0, Math.PI * 2);
+        cx.fill();
+        cx.restore();
+      });
+      petals = petals.filter(p => p.life > 0);
+      requestAnimationFrame(drawPetals);
+    }
+    drawPetals();
+    document.getElementById('petalBtn').onclick = e => {
+      const r = e.target.getBoundingClientRect();
+      for (let i = 0; i < 26; i++) spawnPetal(r.left + r.width / 2, r.top, true);
+      toast('Лепестки уже летят <b>✿</b>');
+    };
+    document.querySelector('.hero').addEventListener('click', e => {
+      if (e.target.closest('a, button')) return;
+      for (let i = 0; i < 12; i++) spawnPetal(e.clientX, e.clientY, true);
+    });
+
+    
+    const mobNav = document.getElementById('mobNav');
+    document.getElementById('burger').onclick = () => mobNav.classList.add('open');
+    document.getElementById('mobClose').onclick = () => mobNav.classList.remove('open');
+    mobNav.querySelectorAll('a').forEach(a => a.onclick = () => mobNav.classList.remove('open'));
+
+    
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); }
+    }), { threshold: .1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    
+    const sIo = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target, target = +el.dataset.count, t0 = performance.now();
+      (function tick(now) {
+        const k = Math.min((now - t0) / 1600, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))).toLocaleString('ru-RU');
+        if (k < 1) requestAnimationFrame(tick);
+      })(t0);
+      sIo.unobserve(el);
+    }), { threshold: .5 });
+    document.querySelectorAll('[data-count]').forEach(el => sIo.observe(el));
+
+    
+    document.querySelectorAll('.tilt').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        card.style.transform = `perspective(700px) rotateY(${(px - .5) * 7}deg) rotateX(${(.5 - py) * 7}deg)`;
+      });
+      card.addEventListener('mouseleave', () => card.style.transform = '');
+    });
+
+    
+    document.querySelectorAll('.magnetic').forEach(el => {
+      el.addEventListener('mousemove', e => {
+        const r = el.getBoundingClientRect();
+        el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px, ${(e.clientY - r.top - r.height / 2) * .18}px)`;
+      });
+      el.addEventListener('mouseleave', () => el.style.transform = '');
+    });
+
+    
+    const FLOWERS = [
+      { cat: 'rose',  name: 'Пион «Сара Бернар»',  sub: 'авторская сборка · 9 шт',      price: '5 400 ₽' },
+      { cat: 'rose',  name: 'Розы «Куинэнн»',      sub: 'моно-букет · 25 шт',           price: '6 900 ₽' },
+      { cat: 'wild',  name: 'Луговая свобода',     sub: 'полевые · эвкалипт, гипс',     price: '3 200 ₽' },
+      { cat: 'mono',  name: 'Эустома «Аврора»',    sub: 'моно-букет · 15 шт',           price: '4 100 ₽' },
+      { cat: 'rose',  name: 'Пудровое облако',     sub: 'пионы + гортензия · бокс',     price: '8 900 ₽' },
+      { cat: 'mono',  name: 'Красный танго',       sub: 'альстромерия · 21 шт',         price: '3 700 ₽' },
+    ];
+    const gal = document.getElementById('gal');
+    FLOWERS.forEach((f, i) => {
+      const d = document.createElement('div');
+      d.className = 'shot reveal' + (i % 3 === 1 ? ' d1' : i % 3 === 2 ? ' d2' : '');
+      d.dataset.cat = f.cat;
+      d.innerHTML = `<div class="img"></div><div class="price">${f.price}</div><div class="cap"><span>${f.sub}</span><b>${f.name}</b></div>`;
+      d.onclick = () => openLB(i);
+      gal.appendChild(d);
+      io.observe(d);
+    });
+    document.querySelectorAll('.filters button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.filters button').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        const f = btn.dataset.f;
+        document.querySelectorAll('.shot').forEach(s => s.classList.toggle('hide', f !== 'all' && s.dataset.cat !== f));
+        toast(f === 'all' ? 'Показаны все букеты' : 'Фильтр: <b>' + btn.textContent + '</b>');
+      };
+    });
+    let lbI = 0;
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbCap = document.getElementById('lbCap');
+    function openLB(i) {
+      lbI = i;
+      lbImg.style.background = getComputedStyle(document.querySelectorAll('.shot .img')[i]).background;
+      lbCap.innerHTML = `<b>${FLOWERS[i].name}</b> · ${FLOWERS[i].sub} · ${FLOWERS[i].price}`;
+      lb.classList.add('open');
+    }
+    document.getElementById('lbClose').onclick = () => lb.classList.remove('open');
+    lb.onclick = e => { if (e.target === lb) lb.classList.remove('open'); };
+    document.getElementById('lbNext').onclick = () => openLB((lbI + 1) % FLOWERS.length);
+    document.getElementById('lbPrev').onclick = () => openLB((lbI - 1 + FLOWERS.length) % FLOWERS.length);
+    document.addEventListener('keydown', e => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') lb.classList.remove('open');
+      if (e.key === 'ArrowRight') openLB((lbI + 1) % FLOWERS.length);
+      if (e.key === 'ArrowLeft') openLB((lbI - 1 + FLOWERS.length) % FLOWERS.length);
+    });
+
+    
+    const C_FLOWERS = [
+      { n: 'Пион', p: 350, col: '#e88ba3', r: 15 },
+      { n: 'Роза', p: 280, col: '#d4718c', r: 12 },
+      { n: 'Эустома', p: 220, col: '#cdb4d9', r: 11 },
+      { n: 'Гортензия', p: 300, col: '#9ec1d1', r: 17 },
+      { n: 'Эвкалипт', p: 120, col: '#7ba389', r: 9 },
+      { n: 'Альстромерия', p: 150, col: '#e8c98b', r: 10 },
+    ];
+    let selFlowers = new Set(['Пион']);
+    let selMult = 1.3, selQty = 11, wrapP = 0, delivP = 590;
+    const fq = document.getElementById('bqFlowers');
+    function renderBouquet() {
+      const list = [...selFlowers].map(n => C_FLOWERS.find(f => f.n === n));
+      const total = selQty;
+      let html = '';
+      let placed = 0;
+      for (let ring = 0; ring < 4 && placed < total; ring++) {
+        const radius = ring * 16 + 8;
+        const count = ring === 0 ? 1 : ring * 5;
+        for (let i = 0; i < count && placed < total; i++) {
+          const ang = (i / count) * Math.PI * 2 + ring;
+          const x = 150 + Math.cos(ang) * radius;
+          const y = 128 + Math.sin(ang) * radius * .8;
+          const f = list[placed % list.length];
+          html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${f.r}" fill="${f.col}" stroke="#0e1f19" stroke-width="1"/>`;
+          placed++;
+        }
+      }
+      fq.innerHTML = html;
+      const sumFl = list.reduce((a, f) => a + f.p, 0) * (selQty / 7) * selMult / (list.length || 1) * list.length;
+      const totalP = Math.round((sumFl + wrapP) * (list.length >= 4 ? .95 : 1)) + delivP;
+      document.getElementById('cTotal').textContent = totalP.toLocaleString('ru-RU');
+      document.getElementById('bqName').textContent = list.map(f => f.n).join(' · ');
+      document.getElementById('bqRibbon').setAttribute('stroke', wrapP === 1200 ? '#d9b26a' : '#e88ba3');
+      document.getElementById('bqWrap').setAttribute('opacity', wrapP === 1200 ? '.25' : '.85');
+    }
+    document.querySelectorAll('#cFlowers button').forEach(b => {
+      b.onclick = () => {
+        b.classList.toggle('on');
+        selFlowers.has(b.dataset.n) ? selFlowers.delete(b.dataset.n) : selFlowers.add(b.dataset.n);
+        if (selFlowers.size === 0) { b.classList.add('on'); selFlowers.add(b.dataset.n); }
+        renderBouquet();
+      };
+    });
+    document.querySelectorAll('#cSizes button').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('#cSizes button').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        selMult = +b.dataset.mult; selQty = +b.dataset.qty;
+        renderBouquet();
+      };
+    });
+    document.querySelectorAll('#cWrap button').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('#cWrap button').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        wrapP = +b.dataset.p;
+        renderBouquet();
+      };
+    });
+    document.querySelectorAll('#cDeliv button').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('#cDeliv button').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        delivP = +b.dataset.p;
+        document.getElementById('cDel').textContent = delivP ? delivP.toLocaleString('ru-RU') + ' ₽' : '0 ₽';
+        renderBouquet();
+      };
+    });
+    renderBouquet();
+    document.getElementById('cCta').addEventListener('click', () => {
+      toast('Состав «<b>' + [...selFlowers].join(', ') + '</b>» перенесён в заказ');
+    });
+
+    
+    const proc = document.getElementById('proc');
+    const procFill = document.getElementById('procFill');
+    const psteps = proc.querySelectorAll('.pstep');
+    window.addEventListener('scroll', () => {
+      const r = proc.getBoundingClientRect();
+      const passed = Math.min(Math.max((innerHeight * .6 - r.top) / r.height, 0), 1);
+      procFill.style.height = (passed * 100) + '%';
+      psteps.forEach((s, i) => s.classList.toggle('lit', (i + .5) / psteps.length <= passed));
+    }, { passive: true });
+
+   
+    const REVIEWS = [
+      { q: 'Заказала пионы маме на юбилей. Фотопередача — это гениально: увидела букет ещё до доставки, и он выглядел даже лучше фото.', who: 'Ольга', car: 'букет «Пудровое облако»' },
+      { q: 'Подписка на офис — лучшее решение года. Каждую среду приходит новая композиция, и переговорная перестала быть печальной.', who: 'Дмитрий', car: 'подписка · офис' },
+      { q: 'Боялась, что полевые цветы быстро завянут. Простояли десять дней. Открытка с рукописным текстом — приятная мелочь, которая делает разницу.', who: 'Марина', car: 'букет «Луговая свобода»' },
+      { q: 'Доверился флористу на 2500 — получил букет на все семь. Теперь не выбираю сам, просто говорю повод.', who: 'Сергей', car: 'сборка флориста' },
+    ];
+    const deck = document.getElementById('deck');
+    REVIEWS.forEach((r, i) => {
+      const c = document.createElement('div');
+      c.className = 'revcard front';
+      c.innerHTML = `
+        <div class="ix">${String(i + 1).padStart(2, '0')} / ${String(REVIEWS.length).padStart(2, '0')}</div>
+        <p class="q">«${r.q}»</p>
+        <div class="who">— ${r.who}</div>
+        <div class="car">${r.car}</div>
+        <div class="stars">✿ ✿ ✿ ✿ ✿</div>`;
+      deck.appendChild(c);
+    });
+    let rI = 0, rTimer;
+    function layoutDeck() {
+      const cards = deck.querySelectorAll('.revcard');
+      cards.forEach((c, i) => {
+        c.className = 'revcard';
+        const rel = (i - rI + REVIEWS.length) % REVIEWS.length;
+        if (rel === 0) c.classList.add('front');
+        else if (rel === 1) c.classList.add('back1');
+        else if (rel === 2) c.classList.add('back2');
+        else c.classList.add('off');
+      });
+    }
+    function nextRev(d = 1) {
+      rI = (rI + d + REVIEWS.length) % REVIEWS.length;
+      layoutDeck(); restart();
+    }
+    function restart() { clearInterval(rTimer); rTimer = setInterval(() => nextRev(1), 7000); }
+    document.getElementById('revNext').onclick = () => nextRev(1);
+    document.getElementById('revPrev').onclick = () => nextRev(-1);
+    layoutDeck(); restart();
+
+    
+    document.querySelectorAll('.faq details').forEach(d => {
+      d.addEventListener('toggle', () => {
+        if (d.open) document.querySelectorAll('.faq details').forEach(o => { if (o !== d) o.open = false; });
+      });
+    });
+
+    
+    let page = 0;
+    const wSel = new Map();
+    document.querySelectorAll('#wItems button').forEach(b => {
+      b.onclick = () => {
+        b.classList.toggle('on');
+        wSel.has(b.dataset.n) ? wSel.delete(b.dataset.n) : wSel.set(b.dataset.n, +b.dataset.p);
+        document.getElementById('wErr0').classList.remove('show');
+      };
+    });
+    const pages = document.querySelectorAll('.w-page');
+    const wSteps = document.querySelectorAll('#wSteps span');
+    const wBack = document.getElementById('wBack');
+    const wNext = document.getElementById('wNext');
+    function goPage(n) {
+      pages[page].classList.remove('on');
+      page = n;
+      pages[page].classList.add('on');
+      wSteps.forEach((s, i) => s.classList.toggle('done', i <= Math.min(n, 2)));
+      wBack.style.display = n > 0 && n < 3 ? '' : 'none';
+      wNext.textContent = n === 2 ? 'Собрать букет ✿' : 'Далее →';
+      wNext.style.display = n === 3 ? 'none' : '';
+      document.getElementById('wSummary').style.display = n === 2 ? '' : 'none';
+      if (n === 2) fillSummary();
+    }
+    function fillSummary() {
+      const sum = [...wSel.values()].reduce((a, b) => a + b, 0);
+      const occ = document.getElementById('w-occ').value;
+      const date = document.getElementById('w-date').value || 'как можно быстрее';
+      document.getElementById('wSummary').innerHTML =
+        `<div><span>Состав</span><span>${[...wSel.keys()].join(', ') || '—'}</span></div>` +
+        `<div><span>Повод</span><span>${occ}</span></div>` +
+        `<div><span>Доставка</span><span>${date}</span></div>` +
+        `<div><span>Предварительно</span><span style="color:var(--rose-2); font-family:'Consolas',monospace;">${sum.toLocaleString('ru-RU')} ₽</span></div>`;
+    }
+    wNext.onclick = () => {
+      if (page === 0) {
+        if (wSel.size === 0) { document.getElementById('wErr0').classList.add('show'); return; }
+        goPage(1);
+      } else if (page === 1) {
+        goPage(2);
+      } else if (page === 2) {
+        const name = document.getElementById('w-name');
+        const phone = document.getElementById('w-phone');
+        const okN = name.value.trim().length >= 2;
+        const okP = phone.value.replace(/\D/g, '').length >= 10;
+        name.classList.toggle('err', !okN);
+        phone.classList.toggle('err', !okP);
+        document.getElementById('wErr2').classList.toggle('show', !(okN && okP));
+        if (okN && okP) {
+          fillSummary();
+          goPage(3);
+          document.getElementById('wDone').classList.add('show');
+          wSteps.forEach(s => s.classList.add('done'));
+          toast('Заказ <b>ПИОН.</b> принят ✓');
+          for (let i = 0; i < 30; i++) spawnPetal(Math.random() * W, -20);
+        }
+      }
+    };
+    wBack.onclick = () => { if (page > 0) goPage(page - 1); };
+
+    
+    function toast(html) {
+      const box = document.getElementById('toasts');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.innerHTML = html;
+      box.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; t.style.transition = '.4s'; }, 3200);
+      setTimeout(() => t.remove(), 3700);
+    }
+    setTimeout(() => toast('Бутик <b>ПИОН.</b> · срезка свежая, доставка открыта'), 5200);
+  </script>
+
+</body>
+</html>
